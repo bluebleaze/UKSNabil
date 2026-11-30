@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 Route::get('/', function () {
     return view('siswa.index', [
-        'siswas' => \App\Models\Siswa::latest()->get()
+        'siswas' => \App\Models\Siswa::latest()->paginate(15)
     ]);
 });
 
