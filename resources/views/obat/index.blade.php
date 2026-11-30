@@ -16,11 +16,10 @@
         <thead>
             <tr>
                 <td>Nama Obat</td>
-                <td>Aturan Pakai</td>
+                <td>Kategori</td>
                 <td>Jumlah Stok</td>
                 <td>Satuan</td>
                 <td>Tanggal Kadaluarsa</td>
-                <td>Keterangan</td>
                 <td>Action</td>
             </tr>
         </thead>
@@ -28,11 +27,10 @@
             @foreach ($obats as $obat)
                 <tr>
                     <td>{{ $obat->nama_obat }}</td>
-                    <td>{{ $obat->aturan_pakai }}</td>
+                    <td>{{ $obat->kategori }}</td>
                     <td>{{ $obat->jumlah_stok }}</td>
                     <td>{{ $obat->satuan }}</td>
                     <td>{{ $obat->tanggal_kadaluarsa }}</td>
-                    <td>{{ $obat->keterangan }}</td>
                     <td>
                         <a href="{{ route('obat.edit', $obat->id) }}">Edit</a> |
                         <form action="{{ route('obat.destroy', $obat->id) }}" method="POST" style="display: inline;">

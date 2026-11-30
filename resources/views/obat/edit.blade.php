@@ -49,7 +49,7 @@
         </div>
         <div>
             <label for="satuan">Satuan</label>
-            <select name="kategori" id="kategori" required>
+            <select name="satuan" id="satuan" value={{ old('kategori', $obat->kategori) }}required>
                 <option value="tablet">tablet</option>
                 <option value="pcs">pcs</option>
                 <option value="botol">botol</option>
