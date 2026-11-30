@@ -44,9 +44,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::resource('siswa', SiswaController::class);
-    Route::resource('obat', ObatController::class);
-    Route::resource('kunjungan', KunjunganController::class);
+
+    Route::resource('siswa', SiswaController::class)->only(['index', 'show']);
+    Route::resource('obat', ObatController::class)->only(['index', 'show']);
+    Route::resource('kunjungan', KunjunganController::class)->only(['index', 'show']);
+
+    Route::middleware('can:manage-data')->group(function () {
+        Route::resource('siswa', SiswaController::class)->except(['index', 'show']);
+        Route::resource('obat', ObatController::class)->except(['index', 'show']);
+        Route::resource('kunjungan', KunjunganController::class)->except(['index', 'show']);
+    });
 
 });
 

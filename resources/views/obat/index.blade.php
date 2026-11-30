@@ -1,7 +1,9 @@
 <x-layouts.custom title="Data Obat">
     <div class="card-header">
         <h1 class="card-title">Data Obat</h1>
-        <a href="{{ route('obat.create') }}" class="btn btn-primary">Tambah Obat</a>
+        @can('manage-data')
+            <a href="{{ route('obat.create') }}" class="btn btn-primary">Tambah Obat</a>
+        @endcan
     </div>
 
     @if (session('success'))
@@ -56,7 +58,9 @@
                         <th>Stok</th>
                         <th>Satuan</th>
                         <th>Kadaluarsa</th>
-                        <th>Aksi</th>
+                        @can('manage-data')
+                            <th>Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -75,16 +79,18 @@
                             <td>{{ $obat->jumlah_stok }}</td>
                             <td>{{ $obat->satuan }}</td>
                             <td>{{ $obat->tanggal_kadaluarsa }}</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="{{ route('obat.edit', $obat->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                    <form action="{{ route('obat.destroy', $obat->id) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
+                            @can('manage-data')
+                                <td>
+                                    <div class="actions">
+                                        <a href="{{ route('obat.edit', $obat->id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                        <form action="{{ route('obat.destroy', $obat->id) }}" method="POST" style="display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            @endcan
                         </tr>
                     @endforeach
                 </tbody>
@@ -92,7 +98,6 @@
         </div>
     </div>
 
-    <!-- Pagination -->
     <div style="margin-top: 16px;">
         {{ $obats->links() }}
     </div>

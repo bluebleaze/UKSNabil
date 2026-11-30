@@ -23,10 +23,15 @@
             </div>
         </div>
         @auth
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button class="btn btn-secondary btn-sm">Logout</button>
-            </form>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                @if (auth()->user()->isUser())
+                    <span class="badge badge-accent" role="status">Mode user: hanya baca</span>
+                @endif
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button class="btn btn-secondary btn-sm">Logout</button>
+                </form>
+            </div>
         @endauth
         @guest
             <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Login</a>

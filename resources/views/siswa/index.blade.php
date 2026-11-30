@@ -1,7 +1,9 @@
 <x-layouts.custom title="Data Siswa">
     <div class="card-header">
         <h1 class="card-title">Data Siswa</h1>
-        <a href="{{ route('siswa.create') }}" class="btn btn-primary">Tambah Siswa</a>
+        @can('manage-data')
+            <a href="{{ route('siswa.create') }}" class="btn btn-primary">Tambah Siswa</a>
+        @endcan
     </div>
 
     @if (session('success'))
@@ -61,7 +63,9 @@
                         <th>Jurusan</th>
                         <th>Jenis Kelamin</th>
                         <th>Nomor HP</th>
-                        <th>Aksi</th>
+                        @can('manage-data')
+                            <th>Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -73,16 +77,18 @@
                             <td><span class="badge badge-primary">{{ $s->jurusan }}</span></td>
                             <td>{{ $s->jenis_kelamin }}</td>
                             <td>{{ $s->no_hp }}</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="{{ route('siswa.edit', $s->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                    <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
+                            @can('manage-data')
+                                <td>
+                                    <div class="actions">
+                                        <a href="{{ route('siswa.edit', $s->id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                        <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" style="display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            @endcan
                         </tr>
                     @endforeach
                 </tbody>
@@ -90,7 +96,6 @@
         </div>
     </div>
 
-    <!-- Pagination -->
     <div style="margin-top: 16px;">
         {{ $siswas->links() }}
     </div>

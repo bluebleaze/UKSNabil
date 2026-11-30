@@ -1,7 +1,9 @@
 <x-layouts.custom title="Data Kunjungan">
     <div class="card-header">
         <h1 class="card-title">Data Kunjungan</h1>
-        <a href="{{ route('kunjungan.create') }}" class="btn btn-primary">Tambah Kunjungan</a>
+        @can('manage-data')
+            <a href="{{ route('kunjungan.create') }}" class="btn btn-primary">Tambah Kunjungan</a>
+        @endcan
     </div>
 
     @if (session('success'))
@@ -66,7 +68,9 @@
                         <th>Tanggal</th>
                         <th>Jml</th>
                         <th>Keluhan</th>
-                        <th>Aksi</th>
+                        @can('manage-data')
+                            <th>Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -80,16 +84,18 @@
                             <td>{{ $kunjungan->tanggal_kunjungan }}</td>
                             <td>{{ $kunjungan->jumlah_obat }}</td>
                             <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $kunjungan->keluhan }}</td>
-                            <td>
-                                <div class="actions">
-                                    <a href="{{ route('kunjungan.edit', $kunjungan->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                    <form action="{{ route('kunjungan.destroy', $kunjungan->id) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
+                            @can('manage-data')
+                                <td>
+                                    <div class="actions">
+                                        <a href="{{ route('kunjungan.edit', $kunjungan->id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                        <form action="{{ route('kunjungan.destroy', $kunjungan->id) }}" method="POST" style="display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            @endcan
                         </tr>
                     @endforeach
                 </tbody>
