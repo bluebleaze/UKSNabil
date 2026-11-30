@@ -93,7 +93,12 @@ class ObatController extends Controller
             'jumlah_stok' => 'required',
             'satuan' => 'required',
             'tanggal_kadaluarsa' => 'required',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('obat-images', 'public');
+        }
 
         $obat->update($validated);
 

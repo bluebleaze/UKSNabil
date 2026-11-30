@@ -50,6 +50,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Foto</th>
                         <th>Nama Obat</th>
                         <th>Kategori</th>
                         <th>Stok</th>
@@ -62,6 +63,13 @@
                     @foreach ($obats as $index => $obat)
                         <tr>
                             <td>{{ $index + 1 }}</td>
+                            <td>
+                                @if ($obat->gambar)
+                                    <img src="{{ asset('storage/' . $obat->gambar) }}" alt="{{ $obat->nama_obat }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
                             <td>{{ $obat->nama_obat }}</td>
                             <td><span class="badge badge-accent">{{ $obat->kategori }}</span></td>
                             <td>{{ $obat->jumlah_stok }}</td>

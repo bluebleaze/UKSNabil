@@ -45,14 +45,8 @@ class DatabaseSeeder extends Seeder
             'kategori' => 'Obat Demam',
             'jumlah_stok' => '50',
             'satuan' => 'tablet',
-            'tanggal_kadaluarsa' => '2028-10-25',
-        ]);
-        Obat::Create([
-            'nama_obat' => 'Paracetamol',
-            'kategori' => 'Obat Demam',
-            'jumlah_stok' => '50',
-            'satuan' => 'tablet',
             'tanggal_kadaluarsa' => '2026-10-25',
+            'gambar' => 'obat-images/paracetamol.webp',
         ]);
         Obat::Create([
             'nama_obat' => 'Antasida',
@@ -60,6 +54,7 @@ class DatabaseSeeder extends Seeder
             'jumlah_stok' => '30',
             'satuan' => 'tablet',
             'tanggal_kadaluarsa' => '2027-12-23',
+            'gambar' => 'obat-images/Antasida.webp',
         ]);
         Obat::Create([
             'nama_obat' => 'Plester Luka',
@@ -67,6 +62,7 @@ class DatabaseSeeder extends Seeder
             'jumlah_stok' => '100',
             'satuan' => 'pcs',
             'tanggal_kadaluarsa' => '2030-10-29',
+            'gambar' => 'obat-images/plester.jpg',
         ]);
 
         

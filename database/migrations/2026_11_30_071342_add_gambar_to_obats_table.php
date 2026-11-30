@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('obats', function (Blueprint $table) {
-            //
+            $table->string('gambar')->nullable()->after('tanggal_kadaluarsa');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('obats', function (Blueprint $table) {
-            //
+            $table->dropColumn('gambar');
         });
     }
 };

@@ -14,7 +14,7 @@
     @endif
 
     <div class="card">
-        <form action="{{ route('obat.store') }}" method="POST">
+        <form action="{{ route('obat.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="form-row">
