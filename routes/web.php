@@ -51,7 +51,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('kunjungan', KunjunganController::class)->except(['show']);
     });
 
-    // Read-only routes for non-admin users
+    
     Route::get('siswa', [SiswaController::class, 'index'])->name('siswa.index');
     Route::get('obat', [ObatController::class, 'index'])->name('obat.index');
     Route::get('kunjungan', [KunjunganController::class, 'index'])->name('kunjungan.index');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Obat;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class ObatController extends Controller
@@ -111,8 +112,18 @@ class ObatController extends Controller
      */
     public function destroy(Obat $obat)
     {
-        $obat->delete();
-        return redirect()->route('obat.index')
-            ->with('success', 'Obat deleted successfully.');
+        if ($obat->kunjungans()->exists()) {
+            return redirect()->route('obat.index')
+                ->with('error_popup', 'Obat tidak dapat dihapus karena sedang digunakan dalam data kunjungan.');
+        }
+
+        try {
+            $obat->delete();
+            return redirect()->route('obat.index')
+                ->with('success', 'Obat deleted successfully.');
+        } catch (QueryException $e) {
+            return redirect()->route('obat.index')
+                ->with('error_popup', 'Obat tidak dapat dihapus karena sedang digunakan dalam data kunjungan.');
+        }
     }
 }

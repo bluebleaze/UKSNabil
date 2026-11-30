@@ -10,6 +10,12 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    @if (session('error_popup'))
+        <script>
+            alert(@json(session('error_popup')));
+        </script>
+    @endif
+
     <form method="GET" class="form-row" style="gap: 12px; align-items: end; margin-bottom: 20px;">
         <div class="form-group" style="flex: 1;">
             <label>Cari</label>
@@ -58,6 +64,7 @@
                         <th>Stok</th>
                         <th>Satuan</th>
                         <th>Kadaluarsa</th>
+                        <th>Status</th>
                         @can('manage-data')
                             <th>Aksi</th>
                         @endcan
@@ -65,7 +72,11 @@
                 </thead>
                 <tbody>
                     @foreach ($obats as $index => $obat)
-                        <tr>
+                        @php
+                            $kunjunganCount = $obat->kunjungans_count ?? $obat->kunjungans()->count();
+                            $hasKunjungan = $kunjunganCount > 0;
+                        @endphp
+                        <tr {{ $hasKunjungan ? 'style="background-color: #fff8e1;"' : '' }}>
                             <td>{{ $index + 1 }}</td>
                             <td>
                                 @if ($obat->gambar)
@@ -79,14 +90,27 @@
                             <td>{{ $obat->jumlah_stok }}</td>
                             <td>{{ $obat->satuan }}</td>
                             <td>{{ $obat->tanggal_kadaluarsa }}</td>
+                            <td>
+                                @if ($hasKunjungan)
+                                    <span class="badge" style="background: #ffc107; color: #000; font-weight: 600;">
+                                        ⚠ Sedang Digunakan ({{ $kunjunganCount }} kunjungan)
+                                    </span>
+                                @else
+                                    <span class="badge badge-success">Tersedia</span>
+                                @endif
+                            </td>
                             @can('manage-data')
                                 <td>
                                     <div class="actions">
-                                        <a href="{{ route('obat.edit', $obat->id) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                        <form action="{{ route('obat.destroy', $obat->id) }}" method="POST" style="display: inline;">
+                                        @if (!$hasKunjungan)
+                                            <a href="{{ route('obat.edit', $obat->id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                        @else
+                                            <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity: 0.5; cursor: not-allowed;" onclick="alert('Tidak bisa, obat sedang digunakan pengunjung')">Edit</button>
+                                        @endif
+                                        <form action="{{ route('obat.destroy', $obat->id) }}" method="POST" data-obat-delete data-obat-used="{{ $hasKunjungan ? 'true' : 'false' }}" style="display: inline;">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                         </form>
                                     </div>
                                 </td>
@@ -108,4 +132,20 @@
         <a href="{{ route('siswa.index') }}" class="btn btn-secondary">Ke Siswa</a>
         <a href="{{ route('kunjungan.index') }}" class="btn btn-secondary">Ke Kunjungan</a>
     </div>
+
+    <script>
+        document.querySelectorAll('[data-obat-delete]').forEach((form) => {
+            form.addEventListener('submit', (event) => {
+                if (form.dataset.obatUsed === 'true') {
+                    event.preventDefault();
+                    alert('Obat tidak dapat dihapus karena sedang digunakan dalam data kunjungan.');
+                    return;
+                }
+
+                if (!confirm('Yakin ingin menghapus obat ini?')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
 </x-layouts.custom>

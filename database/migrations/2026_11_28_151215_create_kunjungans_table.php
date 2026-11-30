@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('kunjungans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
-            $table->foreignId('obat_id')->constrained('obats')->onDelete('cascade');
+            $table->foreignId('obat_id')->constrained('obats')->onDelete('restrict');
             $table->date('tanggal_kunjungan');
             $table->text('keluhan');
             $table->integer('jumlah_obat');
