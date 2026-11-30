@@ -35,6 +35,14 @@ Route::middleware('auth')->group(function () {
 Route::get('siswa/excel', function () {
     return Excel::download(new SiswaExport, 'DataSiswa.xlsx');
 })->name('siswa.excel');
+
+Route::get('obat/excel', function () {
+    return Excel::download(new ObatExport, 'DataObat.xlsx');
+})->name('obat.excel');
+
+Route::get('kunjungan/excel', function () {
+    return Excel::download(new KunjunganExport, 'DataKunjungan.xlsx');
+})->name('kunjungan.excel');
 Route::resource('siswa', SiswaController::class);
 Route::resource('obat', ObatController::class);
 Route::resource('kunjungan', KunjunganController::class);

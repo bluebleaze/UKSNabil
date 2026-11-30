@@ -51,6 +51,7 @@
     <a href="{{ route('kunjungan.create') }}">Create Kunjungan</a> |
     <a href="{{ route('obat.index') }}">Create Obat</a> |
     <a href="{{ route('siswa.index') }}">Create Siswa</a> |
-    <a href="{{ route('siswa.excel', ['type' => 'kunjungan']) }}" target="_blank">Export PDF Kunjungan</a>
+    <a href="{{ route('pdf.generate', ['type' => 'kunjungan']) }}" target="_blank">Export PDF Kunjungan</a> |
+    <a href="{{ route('kunjungan.excel') }}">Export Excel Kunjungan</a>
 </body>
 </html>
