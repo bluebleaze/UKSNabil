@@ -3,66 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Siswa</title>
+    <title>Tambah Siswa</title>
+    @include('partials.theme')
 </head>
 <body>
-    @if ($errors->any())
-        <div style="color: red; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; margin-bottom: 10px;">
-            <ul style="margin: 0; padding-left: 20px;">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    <div class="container">
+        <div class="card-header">
+            <h1 class="card-title">Tambah Siswa</h1>
         </div>
-    @endif
 
-    <form action="{{ route('siswa.store') }}" method="POST">
-        @csrf
-        <div style="margin-bottom: 15px;">
-            <label for="nama" style="display: block; margin-bottom: 5px; font-weight: bold;">Nama:</label>
-            <input type="text" name="nama" id="nama" required style="width: 100%; padding: 8px;">
-            @error('nama')
-                <span style="color: red; font-size: 12px;">{{ $message }}</span>
-            @enderror
+        @if ($errors->any())
+            <div class="alert alert-error">
+                <ul style="margin: 0; padding-left: 20px;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="card">
+            <form action="{{ route('siswa.store') }}" method="POST">
+                @csrf
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama</label>
+                        <input type="text" name="nama" value="{{ old('nama') }}" required placeholder="Nama lengkap">
+                        @error('nama') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-group">
+                        <label>Kelas</label>
+                        <input type="text" name="kelas" value="{{ old('kelas') }}" required placeholder="Contoh: 11R1">
+                        @error('kelas') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jurusan</label>
+                        <select name="jurusan" required>
+                            <option value="">Pilih Jurusan</option>
+                            <option value="PPLG" {{ old('jurusan') == 'PPLG' ? 'selected' : '' }}>PPLG</option>
+                            <option value="TJKT" {{ old('jurusan') == 'TJKT' ? 'selected' : '' }}>TJKT</option>
+                            <option value="DKV" {{ old('jurusan') == 'DKV' ? 'selected' : '' }}>DKV</option>
+                            <option value="ANIMASI" {{ old('jurusan') == 'ANIMASI' ? 'selected' : '' }}>ANIMASI</option>
+                        </select>
+                        @error('jurusan') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-group">
+                        <label>Jenis Kelamin</label>
+                        <select name="jenis_kelamin" required>
+                            <option value="">Pilih</option>
+                            <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                            <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                        </select>
+                        @error('jenis_kelamin') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nomor HP</label>
+                    <input type="text" name="no_hp" value="{{ old('no_hp') }}" required placeholder="08xxxxxxxxxx" maxlength="13">
+                    @error('no_hp') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="actions" style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <a href="{{ route('siswa.index') }}" class="btn btn-secondary">Batal</a>
+                </div>
+            </form>
         </div>
-        <div style="margin-bottom: 15px;">
-            <label for="kelas" style="display: block; margin-bottom: 5px; font-weight: bold;">Kelas:</label>
-            <input type="text" name="kelas" id="kelas" required style="width: 100%; padding: 8px;">
-            @error('kelas')
-                <span style="color: red; font-size: 12px;">{{ $message }}</span>
-            @enderror
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label for="jurusan" style="display: block; margin-bottom: 5px; font-weight: bold;">Jurusan:</label>
-            <select name="jurusan" id="jurusan" required style="width: 100%; padding: 8px;">
-                <option value="PPLG">PPLG</option>
-                <option value="TJKT">TJKT</option>
-                <option value="DKV">DKV</option>
-                <option value="ANIMASI">ANIMASI</option>
-            </select>
-            @error('jurusan')
-                <span style="color: red; font-size: 12px;">{{ $message }}</span>
-            @enderror
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label for="jenis_kelamin" style="display: block; margin-bottom: 5px; font-weight: bold;">Jenis Kelamin:</label>
-            <select name="jenis_kelamin" id="jenis_kelamin" required style="width: 100%; padding: 8px;">
-                <option value="Laki-laki">Laki-laki</option>
-                <option value="Perempuan">Perempuan</option>
-            </select>
-            @error('jenis_kelamin')
-                <span style="color: red; font-size: 12px;">{{ $message }}</span>
-            @enderror
-        </div>
-        <div style="margin-bottom: 15px;">
-            <label for="no_hp" style="display: block; margin-bottom: 5px; font-weight: bold;">Nomor HP:</label>
-            <input type="text" name="no_hp" id="no_hp" required style="width: 100%; padding: 8px;">
-            @error('no_hp')
-                <span style="color: red; font-size: 12px;">{{ $message }}</span>
-            @enderror
-        </div>
-        <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer;">Create Siswa</button>
-        <a href="{{ route('siswa.index') }}" style="margin-left: 10px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none;">Batal</a>
-    </form>
+    </div>
 </body>
 </html>
