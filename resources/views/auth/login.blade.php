@@ -1,7 +1,8 @@
 <x-layouts.custom title="Login">
     <div class="container" style="max-width: 480px; margin-top: 48px;">
         <div class="card">
-            <h1 class="card-title" style="text-align: center; margin-bottom: 24px;">Login</h1>
+            <img src="{{ asset('images/simboluks.png') }}" alt="Logo UKS" style="display: block; width: 88px; height: auto; margin: 0 auto 16px;">
+            <h1 class="card-title login-title" style="margin-bottom: 24px;">Login</h1>
 
             @if (session('status'))
                 <div class="alert alert-success">{{ session('status') }}</div>
@@ -33,7 +34,7 @@
                     <a href="{{ route('password.request') }}" class="text-sm" style="color: var(--primary); text-decoration: none; display: block; margin-bottom: 16px;">{{ __('Forgot your password?') }}</a>
                 @endif
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Log in</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px; justify-content: center;">Log in</button>
             </form>
         </div>
     </div>

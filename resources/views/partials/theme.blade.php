@@ -48,6 +48,11 @@
         color: var(--text);
         margin: 0;
     }
+    .login-title {
+        display: block;
+        width: 100%;
+        text-align: center !important;
+    }
     .stat-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
