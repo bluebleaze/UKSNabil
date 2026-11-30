@@ -8,6 +8,52 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    <!-- Filter & Search Form -->
+    <form method="GET" class="form-row" style="gap: 12px; align-items: end; margin-bottom: 20px;">
+        <div class="form-group" style="flex: 1;">
+            <label>Cari</label>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama Siswa, Keluhan, Nama Obat..." class="form-input">
+        </div>
+
+        <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-input">
+        </div>
+
+        <div class="form-group">
+            <label>Siswa</label>
+            <select name="siswa_id" class="form-input">
+                <option value="">Semua Siswa</option>
+                @foreach(\App\Models\Siswa::all() as $siswa)
+                    <option value="{{ $siswa->id }}" {{ request('siswa_id') == $siswa->id ? 'selected' : '' }}>
+                        {{ $siswa->nama }} ({{ $siswa->kelas }})
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Obat</label>
+            <select name="obat_id" class="form-input">
+                <option value="">Semua Obat</option>
+                @foreach(\App\Models\Obat::all() as $obat)
+                    <option value="{{ $obat->id }}" {{ request('obat_id') == $obat->id ? 'selected' : '' }}>
+                        {{ $obat->nama_obat }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ route('kunjungan.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
     <div class="card">
         <div class="table-wrap">
             <table>
@@ -50,6 +96,11 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 16px;">
+        {{ $kunjungans->links() }}
     </div>
 
     <div class="actions" style="margin-top: 16px;">

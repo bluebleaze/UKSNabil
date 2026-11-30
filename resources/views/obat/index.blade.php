@@ -8,6 +8,43 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    <!-- Filter & Search Form -->
+    <form method="GET" class="form-row" style="gap: 12px; align-items: end; margin-bottom: 20px;">
+        <div class="form-group" style="flex: 1;">
+            <label>Cari</label>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama Obat, Kategori, Satuan..." class="form-input">
+        </div>
+
+        <div class="form-group">
+            <label>Kategori</label>
+            <select name="kategori" class="form-input">
+                <option value="">Semua Kategori</option>
+                <option value="Obat Demam" {{ request('kategori') == 'Obat Demam' ? 'selected' : '' }}>Obat Demam</option>
+                <option value="Obat Maag" {{ request('kategori') == 'Obat Maag' ? 'selected' : '' }}>Obat Maag</option>
+                <option value="Perlengkapan P3k" {{ request('kategori') == 'Perlengkapan P3k' ? 'selected' : '' }}>Perlengkapan P3k</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Satuan</label>
+            <select name="satuan" class="form-input">
+                <option value="">Semua Satuan</option>
+                <option value="tablet" {{ request('satuan') == 'tablet' ? 'selected' : '' }}>tablet</option>
+                <option value="pcs" {{ request('satuan') == 'pcs' ? 'selected' : '' }}>pcs</option>
+                <option value="botol" {{ request('satuan') == 'botol' ? 'selected' : '' }}>botol</option>
+            </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ route('obat.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
     <div class="card">
         <div class="table-wrap">
             <table>
@@ -46,6 +83,11 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 16px;">
+        {{ $obats->links() }}
     </div>
 
     <div class="actions" style="margin-top: 16px;">

@@ -10,9 +10,32 @@ class ObatController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $obats = Obat::latest()->get();
+        $query = Obat::query();
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama_obat', 'like', "%{$search}%")
+                  ->orWhere('kategori', 'like', "%{$search}%")
+                  ->orWhere('satuan', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter Kategori
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        // Filter Satuan
+        if ($request->filled('satuan')) {
+            $query->where('satuan', $request->satuan);
+        }
+
+        $obats = $query->latest()->paginate(15)->withQueryString();
+
         return view('obat.index', compact('obats'));
     }
 
@@ -37,8 +60,13 @@ class ObatController extends Controller
             'jumlah_stok' => 'required',
             'satuan' => 'required',
             'tanggal_kadaluarsa' => 'required',
+            'gambar'     => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             
         ]);
+
+        if ($request->hasFile('gambar')) {
+            $validated['gambar'] = $request->file('gambar')->store('obat-images', 'public');
+        }
 
         Obat::create($validated);
 

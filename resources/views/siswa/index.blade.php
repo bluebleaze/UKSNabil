@@ -8,6 +8,48 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    <!-- Filter & Search Form -->
+    <form method="GET" class="form-row" style="gap: 12px; align-items: end; margin-bottom: 20px;">
+        <div class="form-group" style="flex: 1;">
+            <label>Cari</label>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama, Kelas, Jurusan, HP..." class="form-input">
+        </div>
+
+        <div class="form-group">
+            <label>Jurusan</label>
+            <select name="jurusan" class="form-input">
+                <option value="">Semua Jurusan</option>
+                <option value="PPLG" {{ request('jurusan') == 'PPLG' ? 'selected' : '' }}>PPLG</option>
+                <option value="TJKT" {{ request('jurusan') == 'TJKT' ? 'selected' : '' }}>TJKT</option>
+                <option value="DKV" {{ request('jurusan') == 'DKV' ? 'selected' : '' }}>DKV</option>
+                <option value="ANIMASI" {{ request('jurusan') == 'ANIMASI' ? 'selected' : '' }}>ANIMASI</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select name="jenis_kelamin" class="form-input">
+                <option value="">Semua</option>
+                <option value="Laki-laki" {{ request('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                <option value="Perempuan" {{ request('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Kelas</label>
+            <input type="text" name="kelas" value="{{ request('kelas') }}" placeholder="Contoh: 11R1" class="form-input">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ route('siswa.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
     <div class="card">
         <div class="table-wrap">
             <table>
@@ -46,6 +88,11 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 16px;">
+        {{ $siswas->links() }}
     </div>
 
     <div class="actions" style="margin-top: 16px;">

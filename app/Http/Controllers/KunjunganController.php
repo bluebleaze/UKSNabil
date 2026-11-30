@@ -12,9 +12,42 @@ class KunjunganController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $kunjungans = Kunjungan::with('siswa', 'obat')->latest()->get();
+        $query = Kunjungan::with('siswa', 'obat');
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->whereHas('siswa', function($sq) use ($search) {
+                    $sq->where('nama', 'like', "%{$search}%")
+                       ->orWhere('kelas', 'like', "%{$search}%");
+                })
+                ->orWhereHas('obat', function($oq) use ($search) {
+                    $oq->where('nama_obat', 'like', "%{$search}%");
+                })
+                ->orWhere('keluhan', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter Tanggal
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_kunjungan', $request->tanggal);
+        }
+
+        // Filter Siswa
+        if ($request->filled('siswa_id')) {
+            $query->where('siswa_id', $request->siswa_id);
+        }
+
+        // Filter Obat
+        if ($request->filled('obat_id')) {
+            $query->where('obat_id', $request->obat_id);
+        }
+
+        $kunjungans = $query->latest()->paginate(15)->withQueryString();
+
         return view('kunjungan.index', compact('kunjungans'));
     }
 
