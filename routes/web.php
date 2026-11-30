@@ -45,18 +45,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('siswa', SiswaController::class)->only(['index', 'show']);
-    Route::resource('obat', ObatController::class)->only(['index', 'show']);
-    Route::resource('kunjungan', KunjunganController::class)->only(['index', 'show']);
-
     Route::middleware('can:manage-data')->group(function () {
-        Route::resource('siswa', SiswaController::class)->except(['index', 'show']);
-        Route::resource('obat', ObatController::class)->except(['index', 'show']);
-        Route::resource('kunjungan', KunjunganController::class)->except(['index', 'show']);
+        Route::resource('siswa', SiswaController::class)->except(['show']);
+        Route::resource('obat', ObatController::class)->except(['show']);
+        Route::resource('kunjungan', KunjunganController::class)->except(['show']);
     });
 
+    // Read-only routes for non-admin users
+    Route::get('siswa', [SiswaController::class, 'index'])->name('siswa.index');
+    Route::get('obat', [ObatController::class, 'index'])->name('obat.index');
+    Route::get('kunjungan', [KunjunganController::class, 'index'])->name('kunjungan.index');
 });
-
-
 
 require __DIR__.'/auth.php';
