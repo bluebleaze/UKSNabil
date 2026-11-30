@@ -13,7 +13,11 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return view('dashboard', [
+        'siswaCount' => \App\Models\Siswa::count(),
+        'obatCount' => \App\Models\Obat::count(),
+        'kunjunganCount' => \App\Models\Kunjungan::count(),
+    ]);
 })->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

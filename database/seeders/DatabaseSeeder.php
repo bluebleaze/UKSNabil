@@ -68,5 +68,35 @@ class DatabaseSeeder extends Seeder
             'satuan' => 'pcs',
             'tanggal_kadaluarsa' => '2030-10-29',
         ]);
+
+        
+        $siswa1 = Siswa::where('nama', 'Ahmad Fauzi')->first();
+        $siswa2 = Siswa::where('nama', 'Rizky Pratama')->first();
+        $siswa3 = Siswa::where('nama', 'Dinda Putri')->first();
+        $obat1 = Obat::where('nama_obat', 'Paracetamol')->first();
+        $obat2 = Obat::where('nama_obat', 'Antasida')->first();
+        $obat3 = Obat::where('nama_obat', 'Plester Luka')->first();
+
+        Kunjungan::Create([
+            'siswa_id' => $siswa1->id,
+            'obat_id' => $obat1->id,
+            'tanggal_kunjungan' => now()->subDays(2),
+            'keluhan' => 'Sakit kepala dan demam',
+            'jumlah_obat' => 2,
+        ]);
+        Kunjungan::Create([
+            'siswa_id' => $siswa2->id,
+            'obat_id' => $obat2->id,
+            'tanggal_kunjungan' => now()->subDays(1),
+            'keluhan' => 'Sakit perut',
+            'jumlah_obat' => 1,
+        ]);
+        Kunjungan::Create([
+            'siswa_id' => $siswa3->id,
+            'obat_id' => $obat3->id,
+            'tanggal_kunjungan' => now(),
+            'keluhan' => 'Luka sayat di tangan',
+            'jumlah_obat' => 1,
+        ]);
     }
 }
