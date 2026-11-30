@@ -8,7 +8,6 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    <!-- Filter & Search Form -->
     <form method="GET" class="form-row" style="gap: 12px; align-items: end; margin-bottom: 20px;">
         <div class="form-group" style="flex: 1;">
             <label>Cari</label>
@@ -98,7 +97,6 @@
         </div>
     </div>
 
-    <!-- Pagination -->
     <div style="margin-top: 16px;">
         {{ $kunjungans->links() }}
     </div>
