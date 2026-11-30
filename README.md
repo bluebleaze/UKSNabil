@@ -16,6 +16,10 @@
   <img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-blue">
 </p>
 
+<p align="center">
+  <a href="https://uks.rubytool.space/"><strong>Versi deploy: https://uks.rubytool.space/</strong></a>
+</p>
+
 ---
 
 ## Daftar Isi
@@ -28,6 +32,7 @@
 - [Instalasi](#instalasi)
 - [Akun Default (Seeder)](#akun-default-seeder)
 - [Catatan Foto/Media](#catatan-fotomedia)
+- [Deployment (Cloudflare Tunnel)](#deployment-cloudflare-tunnel)
 - [Cara Menggunakan](#cara-menggunakan)
 - [Aturan Bisnis](#aturan-bisnis)
 - [Struktur Proyek](#struktur-proyek)
@@ -278,6 +283,371 @@ Catatan penting:
 - Foto yang di-upload melalui form Obat otomatis tersimpan di `storage/app/public/obat-images/`.
 - `storage/app/public` di-ignore oleh Git, sehingga foto runtime tidak ikut ter-push. Foto source tetap tersedia di `public/images/obat-images/`.
 - Jika `storage:link` gagal di Windows, jalankan terminal sebagai Administrator atau aktifkan Developer Mode.
+
+## Deployment (Cloudflare Tunnel)
+
+Versi aplikasi yang sudah dideploy dapat diakses di:
+
+**https://uks.rubytool.space/**
+
+Deployment menggunakan **Cloudflare Tunnel** sehingga server tidak perlu membuka port 80/443 ke internet.
+Cloudflare Tunnel membuat koneksi keluar (outbound) dari server ke Cloudflare, lalu Cloudflare meneruskan
+traffic publik ke aplikasi lokal melalui `cloudflared`.
+
+### Prasyarat
+
+- Domain sudah ditambahkan ke Cloudflare dan nameserver domain sudah mengarah ke Cloudflare.
+- `cloudflared` sudah terpasang di server.
+- Aplikasi Laravel sudah berjalan di port lokal, misalnya `http://localhost:8000`.
+- Foto sudah disiapkan sesuai bagian [Catatan Foto/Media](#catatan-fotomedia).
+
+### 1. Siapkan aplikasi di server
+
+Pastikan aplikasi berjalan dan dapat diakses dari server:
+
+```bash
+cd /path/ke/UKSNabil
+php artisan migrate --force
+php artisan storage:link
+mkdir -p storage/app/public/obat-images
+cp -r public/images/obat-images/* storage/app/public/obat-images/
+php artisan optimize:clear
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Atur juga `.env`:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://uks.rubytool.space
+```
+
+Jika aplikasi dijalankan di port lain, sesuaikan angka port pada langkah konfigurasi tunnel.
+
+Untuk produksi, disarankan menggunakan Nginx + PHP-FPM. `php artisan serve` cukup untuk kebutuhan
+pengembangan, demonstrasi, atau proyek sekolah.
+
+### 2. Install cloudflared (mesin baru)
+
+Jika `cloudflared` belum tersedia:
+
+```bash
+cloudflared --version
+```
+
+Contoh instalasi di Debian/Ubuntu:
+
+```bash
+wget https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i cloudflared-linux-amd64.deb
+cloudflared --version
+```
+
+Sesuaikan file `.deb` dengan arsitektur server jika bukan `amd64`.
+
+### 3. Login Cloudflare (wajib jika belum ada `cert.pem`)
+
+Di mesin yang benar-benar baru, `~/.cloudflared/cert.pem` belum ada. Jalankan:
+
+```bash
+cloudflared tunnel login
+```
+
+Perintah ini akan menampilkan URL. Buka URL tersebut di browser, pilih domain/zone yang akan digunakan,
+lalu setujui akses. Setelah berhasil, file berikut akan dibuat:
+
+```text
+~/.cloudflared/cert.pem
+```
+
+Verifikasi:
+
+```bash
+ls -l ~/.cloudflared/cert.pem
+```
+
+Catatan penting: `cert.pem` terikat pada **satu zone/domain** yang dipilih saat login. File ini digunakan
+oleh perintah `cloudflared tunnel route dns` untuk membuat DNS record. Jika `cert.pem` belum ada,
+perintah `route dns` akan gagal.
+
+### 4. Buat tunnel
+
+```bash
+cloudflared tunnel create uks
+```
+
+Perintah di atas akan menampilkan tunnel ID (UUID) dan membuat file credentials:
+
+```text
+~/.cloudflared/<TUNNEL-UUID>.json
+```
+
+Simpan tunnel ID tersebut karena akan dipakai pada config dan perintah DNS.
+
+Cek daftar tunnel:
+
+```bash
+cloudflared tunnel list
+```
+
+### 5. Route DNS ke tunnel
+
+Urutan argumen yang benar adalah `[TUNNEL] [HOSTNAME]` (tunnel terlebih dahulu, lalu hostname):
+
+```bash
+cloudflared tunnel route dns <TUNNEL-UUID-ATAU-NAMA> uks.rubytool.space
+```
+
+Contoh jika tunnel diberi nama `uks`:
+
+```bash
+cloudflared tunnel route dns uks uks.rubytool.space
+```
+
+Perintah ini membuat CNAME `uks.rubytool.space` yang mengarah ke `<TUNNEL-UUID>.cfargotunnel.com`.
+
+### 6. Buat file config tunnel
+
+Buat config dengan nama custom, misalnya:
+
+```bash
+vim ~/.cloudflared/uksnabil.yaml
+```
+
+Isi contoh:
+
+```yaml
+tunnel: <TUNNEL-UUID>
+credentials-file: /home/<USER>/.cloudflared/<TUNNEL-UUID>.json
+
+ingress:
+  - hostname: uks.rubytool.space
+    service: http://localhost:8000
+  - service: http_status:404
+```
+
+Keterangan:
+
+- `tunnel` dapat diisi tunnel UUID atau nama tunnel.
+- `credentials-file` harus berupa path absolut ke file JSON hasil `cloudflared tunnel create`.
+- `service` mengarah ke aplikasi lokal. Jika aplikasi berjalan di port 8001, gunakan `http://localhost:8001`.
+- Jika `localhost` bermasalah karena perbedaan IPv4/IPv6, gunakan `http://127.0.0.1:8000`.
+- Baris `service: http_status:404` adalah catch-all untuk request yang tidak cocok dengan hostname mana pun.
+
+Validasi config:
+
+```bash
+cloudflared tunnel --config ~/.cloudflared/uksnabil.yaml ingress validate
+```
+
+### 7. Jalankan tunnel
+
+```bash
+cloudflared tunnel --config ~/.cloudflared/uksnabil.yaml run uks
+```
+
+`uks` adalah nama tunnel. Jika nama tunnel berbeda, sesuaikan. Kamu juga bisa memakai tunnel UUID:
+
+```bash
+cloudflared tunnel --config ~/.cloudflared/uksnabil.yaml run <TUNNEL-UUID>
+```
+
+Setelah tunnel berjalan, buka:
+
+```text
+https://uks.rubytool.space/
+```
+
+### 8. Verifikasi
+
+```bash
+curl -I https://uks.rubytool.space/
+cloudflared tunnel info uks
+```
+
+Jika muncul error `502 Bad Gateway` atau `1033`, periksa:
+
+- Aplikasi lokal benar-benar berjalan di port yang ditulis pada `service`.
+- Tunnel sedang berjalan.
+- Config YAML valid.
+- DNS record mengarah ke tunnel yang benar.
+
+### 9. Jalankan cloudflared sebagai service (opsional)
+
+Agar tunnel tetap berjalan setelah terminal ditutup atau server reboot, install sebagai systemd service:
+
+```bash
+sudo mkdir -p /etc/cloudflared
+sudo cp ~/.cloudflared/<TUNNEL-UUID>.json /etc/cloudflared/
+sudo cp ~/.cloudflared/uksnabil.yaml /etc/cloudflared/config.yml
+sudo vim /etc/cloudflared/config.yml
+```
+
+Pastikan `credentials-file` di `/etc/cloudflared/config.yml` sudah menunjuk ke lokasi baru:
+
+```yaml
+tunnel: <TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<TUNNEL-UUID>.json
+
+ingress:
+  - hostname: uks.rubytool.space
+    service: http://localhost:8000
+  - service: http_status:404
+```
+
+Lalu install dan aktifkan service:
+
+```bash
+sudo cloudflared service install
+sudo systemctl enable --now cloudflared
+sudo systemctl status cloudflared
+```
+
+Jika service sudah pernah di-install dan config berubah, restart service:
+
+```bash
+sudo systemctl restart cloudflared
+```
+
+### Skenario domain
+
+#### A. Mesin baru belum punya `cert.pem`
+
+Jalankan `cloudflared tunnel login` terlebih dahulu, pilih zone domain yang akan dipakai, lalu lanjutkan
+`cloudflared tunnel create`, `cloudflared tunnel route dns`, dan config tunnel. Tanpa `cert.pem`,
+perintah `route dns` tidak dapat membuat DNS record.
+
+#### B. Subdomain dari domain yang sudah ada di `cert.pem`
+
+Contoh: `cert.pem` sudah berisi zone `rubytool.space`, lalu ingin memakai `uks.rubytool.space`.
+Cukup jalankan:
+
+```bash
+cloudflared tunnel route dns <TUNNEL-UUID-ATAU-NAMA> uks.rubytool.space
+```
+
+Tambahkan hostname tersebut ke bagian `ingress` pada config.
+
+#### C. Standalone domain / apex domain
+
+Standalone domain adalah domain tanpa subdomain, misalnya `uksnabil.com` atau `example.com`.
+Cloudflare mendukung CNAME di apex melalui CNAME flattening, sehingga apex dapat diarahkan ke tunnel.
+
+Jika domain baru belum ada di Cloudflare:
+
+1. Tambahkan domain ke Cloudflare.
+2. Ganti nameserver domain di registrar ke nameserver Cloudflare.
+3. Tunggu hingga status domain aktif di Cloudflare.
+4. Jalankan `cloudflared tunnel route dns <TUNNEL> example.com`.
+
+Tambahkan juga hostname apex ke config:
+
+```yaml
+ingress:
+  - hostname: example.com
+    service: http://localhost:8000
+  - service: http_status:404
+```
+
+Jika ingin apex dan `www` sekaligus:
+
+```yaml
+ingress:
+  - hostname: example.com
+    service: http://localhost:8000
+  - hostname: www.example.com
+    service: http://localhost:8000
+  - service: http_status:404
+```
+
+Lalu route DNS untuk keduanya:
+
+```bash
+cloudflared tunnel route dns <TUNNEL> example.com
+cloudflared tunnel route dns <TUNNEL> www.example.com
+```
+
+Catatan jika apex sudah memiliki record A, AAAA, atau CNAME lama:
+
+- Hapus atau timpa record lama yang konflik.
+- Gunakan `--overwrite-dns` hanya jika yakin ingin mengganti record yang ada:
+  ```bash
+  cloudflared tunnel route dns --overwrite-dns <TUNNEL> example.com
+  ```
+- Jangan menghapus record MX, TXT, atau record lain yang masih dibutuhkan.
+
+#### D. `cert.pem` sudah berisi domain lain, tetapi ingin memakai domain standalone lain
+
+`cert.pem` hanya berlaku untuk satu zone. Jika `cert.pem` saat ini berisi domain lama, ada dua pilihan.
+
+Pilihan 1: buat DNS record lewat dashboard Cloudflare (tanpa mengganti `cert.pem`).
+
+1. Buka dashboard Cloudflare, masuk ke **DNS > Records** pada zone domain baru.
+2. Tambahkan record:
+   - Type: `CNAME`
+   - Name: `@` untuk apex, atau nama subdomain jika bukan apex
+   - Target: `<TUNNEL-UUID>.cfargotunnel.com`
+   - Proxy status: **Proxied**
+3. Tambahkan hostname tersebut ke `ingress` pada config tunnel.
+
+Pilihan ini praktis jika tunnel dan domain berada di akun Cloudflare yang sama. Tunnel bersifat
+account-level, sehingga satu tunnel dapat melayani beberapa zone di akun yang sama.
+
+Pilihan 2: gunakan origin certificate terpisah untuk zone baru.
+
+```bash
+# Simpan cert.pem lama
+mv ~/.cloudflared/cert.pem ~/.cloudflared/cert.domain-lama.pem
+
+# Login lagi dan pilih domain/zone baru di browser
+cloudflared tunnel login
+
+# Simpan cert baru dengan nama terpisah
+mv ~/.cloudflared/cert.pem ~/.cloudflared/cert.domain-baru.pem
+
+# Route DNS memakai cert untuk zone baru
+TUNNEL_ORIGIN_CERT=~/.cloudflared/cert.domain-baru.pem \
+  cloudflared tunnel route dns <TUNNEL> example.com
+```
+
+Untuk kembali memakai zone lama, gunakan environment variable yang sama ke file cert lama:
+
+```bash
+TUNNEL_ORIGIN_CERT=~/.cloudflared/cert.domain-lama.pem \
+  cloudflared tunnel route dns <TUNNEL> domain-lama.com
+```
+
+Peringatan: jika `cert.pem` yang aktif adalah milik zone lain, `cloudflared tunnel route dns` dapat
+membuat record yang salah (misalnya `example.com.domain-lama.com`). Selalu cek output perintah dan
+record DNS di dashboard Cloudflare.
+
+Jika domain standalone berada di **akun Cloudflare yang berbeda**, CNAME ke `<TUNNEL-UUID>.cfargotunnel.com`
+tidak dapat digunakan karena tunnel hanya dapat diakses oleh DNS record pada akun Cloudflare yang sama.
+Dalam kondisi ini, buat tunnel baru pada akun Cloudflare pemilik domain tersebut.
+
+### Catatan Laravel di belakang Cloudflare Tunnel
+
+- Set `APP_URL=https://uks.rubytool.space` di `.env`.
+- Setelah mengubah `.env`, jalankan:
+  ```bash
+  php artisan optimize:clear
+  ```
+  atau, jika memakai config cache:
+  ```bash
+  php artisan optimize
+  ```
+- Jika aset atau redirect masih memakai `http://` (mixed content), tambahkan trusted proxy pada
+  `bootstrap/app.php`:
+  ```php
+  ->withMiddleware(function (Middleware $middleware): void {
+      $middleware->trustProxies(at: '*');
+  })
+  ```
+  Hanya gunakan `at: '*'` jika aplikasi memang hanya diakses melalui Cloudflare Tunnel/traffic tepercaya.
+- Tidak perlu membuka port 80/443 di firewall. `cloudflared` hanya membutuhkan koneksi keluar ke Cloudflare.
+- Setelah deploy ulang, jangan lupa menjalankan `php artisan migrate --force` dan menyalin foto ke
+  `storage/app/public/obat-images/` jika ada foto source baru.
 
 ## Cara Menggunakan
 
@@ -618,4 +988,4 @@ Beberapa pengembangan yang dapat ditambahkan:
 
 ## Lisensi
 
-Proyek ini dilisensikan di bawah **GNU General Public License v3.0**. Lihat file [LICENSE](LICENSE) untuk detailnya.
+Proyek ini dilisensikan di bawah **GNU General Public License v3.0** untuk menjaga keberlangsungan Free and Open Source Softwares. Lihat file [LICENSE](LICENSE) untuk detailnya.
