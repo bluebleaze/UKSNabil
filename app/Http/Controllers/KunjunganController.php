@@ -42,8 +42,14 @@ class KunjunganController extends Controller
             'jumlah_obat' => 'required|integer|min:1',
         ]);
 
+        $obat = Obat::findOrFail($validated['obat_id']);
+
+        if ($obat->jumlah_stok < $validated['jumlah_obat']) {
+            return back()->withErrors(['jumlah_obat' => 'Stok tidak mencukupi. Tersedia: ' . $obat->jumlah_stok]);
+        }
+
         Kunjungan::create($validated);
-        Obat::find($request->obat_id)->decrement('jumlah_stok', $request->jumlah_obat);
+        $obat->decrement('jumlah_stok', $validated['jumlah_obat']);
 
         return redirect()->route('kunjungan.index')
             ->with('success', 'Kunjungan created successfully.');
@@ -82,6 +88,33 @@ class KunjunganController extends Controller
             'jumlah_obat' => 'required|integer|min:1',
         ]);
 
+         $oldJumlah = $kunjungan->jumlah_obat;
+        $oldObatId = $kunjungan->obat_id;
+        $newObatId = $validated['obat_id'];
+        $newJumlah = $validated['jumlah_obat'];
+
+        
+        if ($oldObatId === $newObatId) {
+            $diff = $newJumlah - $oldJumlah;
+            $obat = Obat::findOrFail($newObatId);
+            
+            if ($diff > 0 && $obat->jumlah_stok < $diff) {
+                return back()->withErrors(['jumlah_obat' => 'Stok tidak mencukupi. Tersedia: ' . $obat->jumlah_stok]);
+            }
+            
+            $obat->decrement('jumlah_stok', $diff);
+        } else {
+            $oldObat = Obat::findOrFail($oldObatId);
+            $newObat = Obat::findOrFail($newObatId);
+            
+            if ($newObat->jumlah_stok < $newJumlah) {
+                return back()->withErrors(['jumlah_obat' => 'Stok obat baru tidak mencukupi. Tersedia: ' . $newObat->jumlah_stok]);
+            }
+            
+            $oldObat->increment('jumlah_stok', $oldJumlah);
+            $newObat->decrement('jumlah_stok', $newJumlah);
+        }
+
         $kunjungan->update($validated);
 
         return redirect()->route('kunjungan.index')
@@ -93,6 +126,7 @@ class KunjunganController extends Controller
      */
     public function destroy(Kunjungan $kunjungan)
     {
+        Obat::find($kunjungan->obat_id)->increment('jumlah_stok', $kunjungan->jumlah_obat);
         $kunjungan->delete();
         return redirect()->route('kunjungan.index')
             ->with('success', 'Kunjungan deleted successfully.');
