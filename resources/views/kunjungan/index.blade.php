@@ -19,6 +19,8 @@
                 <td>Kelas</td>
                 <td>Jurusan</td>
                 <td>Nama Obat</td>
+                <td>Tanggal Kunjungan</td>
+                <td>Jumlah Obat</td>
                 <td>Keluhan</td>
                 <td>Action</td>
             </tr>
@@ -30,6 +32,8 @@
                     <td>{{ $kunjungan->siswa->kelas }}</td>
                     <td>{{ $kunjungan->siswa->jurusan }}</td>
                     <td>{{ $kunjungan->obat->nama_obat }}</td>
+                    <td>{{ $kunjungan->tanggal_kunjungan }}</td>
+                    <td>{{ $kunjungan->jumlah_obat }}</td>
                     <td>{{ $kunjungan->keluhan }}</td>
                     <td>
                         <a href="{{ route('kunjungan.edit', $kunjungan->id) }}">Edit</a> |

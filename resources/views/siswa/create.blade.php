@@ -7,8 +7,8 @@
 </head>
 <body>
     @if ($errors->any())
-        <div style="color: red;">
-            <ul>
+        <div style="color: red; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; margin-bottom: 10px;">
+            <ul style="margin: 0; padding-left: 20px;">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -18,51 +18,51 @@
 
     <form action="{{ route('siswa.store') }}" method="POST">
         @csrf
-        <div>
-            <label for="nama">Nama:</label>
-            <input type="text" name="nama" id="nama" required>
+        <div style="margin-bottom: 15px;">
+            <label for="nama" style="display: block; margin-bottom: 5px; font-weight: bold;">Nama:</label>
+            <input type="text" name="nama" id="nama" required style="width: 100%; padding: 8px;">
             @error('nama')
-                <span style="color: red;">{{ $message }}</span>
+                <span style="color: red; font-size: 12px;">{{ $message }}</span>
             @enderror
         </div>
-        <div>
-            <label for="kelas">Kelas:</label>
-            <input type="text" name="kelas" id="kelas" required>
+        <div style="margin-bottom: 15px;">
+            <label for="kelas" style="display: block; margin-bottom: 5px; font-weight: bold;">Kelas:</label>
+            <input type="text" name="kelas" id="kelas" required style="width: 100%; padding: 8px;">
             @error('kelas')
-                <span style="color: red;">{{ $message }}</span>
+                <span style="color: red; font-size: 12px;">{{ $message }}</span>
             @enderror
         </div>
-        <div>
-            <label for="jurusan">Jurusan:</label>
-            <select name="jurusan" id="jurusan" required>
+        <div style="margin-bottom: 15px;">
+            <label for="jurusan" style="display: block; margin-bottom: 5px; font-weight: bold;">Jurusan:</label>
+            <select name="jurusan" id="jurusan" required style="width: 100%; padding: 8px;">
                 <option value="PPLG">PPLG</option>
                 <option value="TJKT">TJKT</option>
                 <option value="DKV">DKV</option>
                 <option value="ANIMASI">ANIMASI</option>
             </select>
             @error('jurusan')
-                <span style="color: red;">{{ $message }}</span>
+                <span style="color: red; font-size: 12px;">{{ $message }}</span>
             @enderror
         </div>
-        <div>
-            <label for="jenis_kelamin">Jenis Kelamin:</label>
-            <select name="jenis_kelamin" id="jenis_kelamin" required>
+        <div style="margin-bottom: 15px;">
+            <label for="jenis_kelamin" style="display: block; margin-bottom: 5px; font-weight: bold;">Jenis Kelamin:</label>
+            <select name="jenis_kelamin" id="jenis_kelamin" required style="width: 100%; padding: 8px;">
                 <option value="Laki-laki">Laki-laki</option>
                 <option value="Perempuan">Perempuan</option>
             </select>
             @error('jenis_kelamin')
-                <span style="color: red;">{{ $message }}</span>
+                <span style="color: red; font-size: 12px;">{{ $message }}</span>
             @enderror
         </div>
-        <div>
-            <label for="no_hp">Nomor HP:</label>
-            <input type="text" name="no_hp" id="no_hp" required>
+        <div style="margin-bottom: 15px;">
+            <label for="no_hp" style="display: block; margin-bottom: 5px; font-weight: bold;">Nomor HP:</label>
+            <input type="text" name="no_hp" id="no_hp" required style="width: 100%; padding: 8px;">
             @error('no_hp')
-                <span style="color: red;">{{ $message }}</span>
+                <span style="color: red; font-size: 12px;">{{ $message }}</span>
             @enderror
         </div>
-        <button type="submit">Create Siswa</button>
-        <a href="{{ route('siswa.index') }}">Batal</a>
+        <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer;">Create Siswa</button>
+        <a href="{{ route('siswa.index') }}" style="margin-left: 10px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none;">Batal</a>
     </form>
 </body>
 </html>

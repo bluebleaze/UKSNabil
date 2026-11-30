@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\ObatController;
+use App\Http\Controllers\KunjunganController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -8,9 +12,18 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
-Route::resource('siswa', \App\Http\Controllers\SiswaController::class);
-Route::resource('obat', \App\Http\Controllers\ObatController::class);
-Route::resource('kunjungan', \App\Http\Controllers\KunjunganController::class);
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+Route::resource('siswa', SiswaController::class);
+Route::resource('obat', ObatController::class);
+Route::resource('kunjungan', KunjunganController::class);
 
+require __DIR__.'/auth.php';
