@@ -174,6 +174,9 @@ Buat database terlebih dahulu (contoh: `uks_nabil`), lalu sesuaikan konfigurasi 
 ```env
 APP_NAME="UKS Nabil"
 APP_URL=http://localhost
+APP_DEBUG=true
+APP_ENV=local
+
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -186,6 +189,15 @@ SESSION_DRIVER=file
 CACHE_STORE=file
 QUEUE_CONNECTION=sync
 ```
+
+> [!IMPORTANT]
+> Jika nanti **sudah deploy** maka 
+> 1.**APP_DEBUG** dijadikan **false** agar error code gak tembus ke publik
+> 2. **APP_URL** dijadikan **domainmu.com** inti nya domain anda agar asset CSS nya ke load dengan benar ke domain
+> 3. **APP_ENV** lebih baik dijadikan **production** setelah deploy agar terhindar dari masalah kompabilitas beberapa library kedepannya
+
+> [!WARNING]
+> **JIKA AKAN DIDEPLOY PASTIKAN MENGGUNAKAN USER MYSQL NON-ROOT DAN DIBATASI PRIVILAGES NYA KHUSUS KE DB ITU UNTUK MENGHINDARI CELAH KEAMANAN YANG TIDAK DIINGINKAN!
 
 `SESSION_DRIVER=file`, `CACHE_STORE=file`, dan `QUEUE_CONNECTION=sync` disarankan karena migrasi proyek ini tidak membuat tabel `sessions`, `cache`, atau `jobs`.
 
@@ -974,17 +986,6 @@ php artisan optimize:clear
 ```
 
 Lalu lakukan hard refresh pada browser.
-
-## Pengembangan Lanjutan
-
-Beberapa pengembangan yang dapat ditambahkan:
-
-- Menambahkan middleware autentikasi pada route export PDF dan Excel.
-- Menambahkan notifikasi stok obat menipis dan obat mendekati kadaluarsa.
-- Menambahkan dashboard grafik kunjungan per bulan.
-- Menambahkan fitur backup dan restore data.
-- Menambahkan validasi yang lebih ketat pada form siswa dan obat.
-- Menambahkan pencarian dan filter pada halaman export.
 
 ## Lisensi
 
