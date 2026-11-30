@@ -197,7 +197,7 @@ QUEUE_CONNECTION=sync
 > 3. **APP_ENV** lebih baik dijadikan **production** setelah deploy agar terhindar dari masalah kompabilitas beberapa library kedepannya
 
 > [!WARNING]
-> **JIKA AKAN DIDEPLOY PASTIKAN MENGGUNAKAN USER MYSQL NON-ROOT DAN DIBATASI PRIVILAGES NYA KHUSUS KE DB ITU UNTUK MENGHINDARI CELAH KEAMANAN YANG TIDAK DIINGINKAN!
+> **JIKA AKAN DIDEPLOY PASTIKAN MENGGUNAKAN USER MYSQL NON-ROOT DAN DIBATASI PRIVILAGES NYA KHUSUS KE DB ITU UNTUK MENGHINDARI CELAH KEAMANAN YANG TIDAK DIINGINKAN!**
 
 `SESSION_DRIVER=file`, `CACHE_STORE=file`, dan `QUEUE_CONNECTION=sync` disarankan karena migrasi proyek ini tidak membuat tabel `sessions`, `cache`, atau `jobs`.
 
