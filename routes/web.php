@@ -6,6 +6,10 @@ use App\Http\Controllers\ObatController;
 use App\Http\Controllers\KunjunganController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PDFController;
+use App\Exports\KunjunganExport;
+use App\Exports\ObatExport;
+use App\Exports\SiswaExport;
+use Maatwebsite\Excel\Facades\Excel;    
 
 Route::get('/', function () {
     return view('siswa.index', [
@@ -28,9 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
+Route::get('siswa/excel', function () {
+    return Excel::download(new SiswaExport, 'DataSiswa.xlsx');
+})->name('siswa.excel');
 Route::resource('siswa', SiswaController::class);
 Route::resource('obat', ObatController::class);
 Route::resource('kunjungan', KunjunganController::class);
+
 
 require __DIR__.'/auth.php';

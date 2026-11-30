@@ -44,5 +44,6 @@
     <a href="{{ route('obat.index') }}">Bikin Obat</a> |
     <a href="{{ route('kunjungan.index') }}">Bikin Kunjungan</a> |
     <a href="{{ route('pdf.generate', ['type' => 'siswa']) }}" target="_blank">Export PDF Siswa</a>
+    <a href="{{ route('siswa.excel') }}">Export Excel</a>
 </body>
 </html>
