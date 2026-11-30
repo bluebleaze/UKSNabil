@@ -42,7 +42,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($kunjungans as $kunjungan)
+            @foreach($data as $kunjungan)
                 <tr>
                     <td>{{ $kunjungan->siswa->nama }}</td>
                     <td>{{ $kunjungan->siswa->kelas }}</td>

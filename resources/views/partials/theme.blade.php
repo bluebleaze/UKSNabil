@@ -197,6 +197,21 @@
     .badge-primary { background: rgba(79,124,172,0.12); color: var(--primary); }
     .badge-accent { background: rgba(156,175,136,0.12); color: #5a7048; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        color: var(--text);
+        background: white;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79,124,172,0.15);
+    }
     @media (max-width: 768px) {
         .container { padding: 16px; }
         .card { padding: 16px; }

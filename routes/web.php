@@ -27,11 +27,6 @@ Route::get('/dashboard', function () {
 
 Route::get('/pdf/generate', [PDFController::class, 'generatePDF'])->name('pdf.generate');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 Route::get('siswa/excel', function () {
     return Excel::download(new SiswaExport, 'DataSiswa.xlsx');
 })->name('siswa.excel');
@@ -43,9 +38,18 @@ Route::get('obat/excel', function () {
 Route::get('kunjungan/excel', function () {
     return Excel::download(new KunjunganExport, 'DataKunjungan.xlsx');
 })->name('kunjungan.excel');
-Route::resource('siswa', SiswaController::class);
-Route::resource('obat', ObatController::class);
-Route::resource('kunjungan', KunjunganController::class);
+
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::resource('siswa', SiswaController::class);
+    Route::resource('obat', ObatController::class);
+    Route::resource('kunjungan', KunjunganController::class);
+
+});
+
 
 
 require __DIR__.'/auth.php';
