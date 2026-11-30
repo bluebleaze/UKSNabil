@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('obats', function (Blueprint $table) {
             $table->id();
             $table->string('nama_obat');
-            $table->string('kategori');
+            $table->enum('kategori', ['Obat Demam', 'Obat Maag', 'Perlengkapan p3k']);
             $table->integer('jumlah_stok');
             $table->enum('satuan', ['pcs', 'tablet', 'botol',]);
             $table->date('tanggal_kadaluarsa');

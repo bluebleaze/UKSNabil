@@ -46,14 +46,6 @@ class SiswaController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Siswa $siswa)
-    {
-        return view('siswa.show', compact('siswa'));
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Siswa $siswa)
@@ -66,12 +58,7 @@ class SiswaController extends Controller
      */
     public function update(Request $request, Siswa $siswa)
     {
-        $request->validate([
-            // 'nis' => 'required|unique:siswas,nis,' . $siswa->id,    
-            // 'nama' => 'required',
-            // 'kelas' => 'required',
-            // 'jenis_kelamin' => 'required',
-            // 'nama' => 'required|unique:siswas, nama_siswa,' . $siswa -> $id,
+        $request->validate([    
             'nama' => 'required|unique:siswas,nama,' . $siswa->id,    
             'kelas' => 'required',
             'jurusan' => 'required',            

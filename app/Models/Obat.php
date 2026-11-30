@@ -8,7 +8,7 @@ class Obat extends Model
 {
     protected $fillable = [
         'nama_obat',
-        'aturan_pakai',
+        'kategori',
         'jumlah_stok',
         'satuan',
         'tanggal_kadaluarsa'

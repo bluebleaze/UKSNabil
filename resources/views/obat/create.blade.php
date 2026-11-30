@@ -3,24 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Create Obat</title>
 </head>
 <body>
+    @if ($errors->any())
+        <div style="color: red;">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form action="{{ route('obat.store') }}" method="POST">
         @csrf
         <div>
             <label for="nama_obat">Nama Obat</label>
             <input type="text" name="nama_obat" id="nama_obat" required>
+            @error('nama_obat')
+                <span style="color: red;">{{ $message }}</span>
+            @enderror
+        </div>
+            <label for="kategori">Kategori:</label>
+            <select name="kategori" id="kategori" required>
+                <option value="Obat Demam">Obat Demam</option>
+                <option value="Obat Magg">Obat Maag</option>
+                <option value="Perlengkapan p3k">Perlengkapan P3k</option>
+            </select>
+            @error('kategori')
+                <span style="color: red;">{{ $message }}</span>
+            @enderror
         </div>
         <div>
-            <label for="aturan_pakai">Aturan Pakai</label>
-            <input type="text" name="aturan_pakai" id="aturan_pakai" required>
+            <label for="jumlah_stok">Jumlah Stok</label>
+            <input type="number" name="jumlah_stok" id="jumlah_stok" required min="0">
+            @error('jumlah_stok')
+                <span style="color: red;">{{ $message }}</span>
+            @enderror
         </div>
         <div>
-            <label for="keterangan">Keterangan</label>
-            <textarea name="keterangan" id="keterangan"></textarea>
+            <label for="satuan">Satuan</label>
+            <select name="satuan" id="satuan" required>
+                <option value="tablet">tablet</option>
+                <option value="pcs">pcs</option>
+                <option value="botol">botol</option>
+            </select>
+            @error('satuan')
+                <span style="color: red;">{{ $message }}</span>
+            @enderror
+        </div>
+        <div>
+            <label for="tanggal_kadaluarsa">Tanggal Kadaluarsa</label>
+            <input type="date" name="tanggal_kadaluarsa" id="tanggal_kadaluarsa" required>
+            @error('tanggal_kadaluarsa')
+                <span style="color: red;">{{ $message }}</span>
+            @enderror
         </div>
         <button type="submit">Create Obat</button>
+        <a href="{{ route('obat.index') }}">Batal</a>
     </form>
 </body>
 </html>

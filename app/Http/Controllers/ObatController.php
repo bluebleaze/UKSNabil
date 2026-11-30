@@ -33,7 +33,7 @@ class ObatController extends Controller
     {
         $validated = $request->validate([
             'nama_obat' => 'required|unique:obats,nama_obat',
-            'aturan_pakai' => 'required',
+            'kategori' => 'required', 
             'jumlah_stok' => 'required',
             'satuan' => 'required',
             'tanggal_kadaluarsa' => 'required',
@@ -44,14 +44,6 @@ class ObatController extends Controller
 
         return redirect()->route('obat.index')
             ->with('success', 'Obat created successfully.');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Obat $obat)
-    {
-        return view('obat.show', compact('obat'));
     }
 
     /**
@@ -69,7 +61,7 @@ class ObatController extends Controller
     {
         $validated = $request->validate([
             'nama_obat' => 'required|unique:obats,nama_obat,' . $obat->id,    
-            'aturan_pakai' => 'required',
+            'kategori' => 'required', 
             'jumlah_stok' => 'required',
             'satuan' => 'required',
             'tanggal_kadaluarsa' => 'required',

@@ -35,13 +35,15 @@ class KunjunganController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|unique:kunjungans,siswa_id',
-            'obat_id' => 'required',
+            'siswa_id' => 'required|exists:siswas,id',
+            'obat_id' => 'required|exists:obats,id',
+            'tanggal_kunjungan' => 'required|date',
             'keluhan' => 'required|string|max:500',
+            'jumlah_obat' => 'required|integer|min:1',
         ]);
 
         Kunjungan::create($validated);
-        Obat::find($request->obat_id)->increment('stok', -1);
+        Obat::find($request->obat_id)->decrement('jumlah_stok', $request->jumlah_obat);
 
         return redirect()->route('kunjungan.index')
             ->with('success', 'Kunjungan created successfully.');
@@ -50,11 +52,6 @@ class KunjunganController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Kunjungan $kunjungan)
-    {
-        return view('kunjungan.show', compact('kunjungans'));
-    }
-
     /**
      * Show the form for editing the specified resource.
      */
@@ -80,7 +77,9 @@ class KunjunganController extends Controller
         $validated = $request->validate([
             'siswa_id' => 'required|exists:siswas,id',
             'obat_id' => 'required|exists:obats,id',
+            'tanggal_kunjungan' => 'required|date',
             'keluhan' => 'required|string|max:500',
+            'jumlah_obat' => 'required|integer|min:1',
         ]);
 
         $kunjungan->update($validated);
