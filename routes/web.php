@@ -5,6 +5,7 @@ use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\KunjunganController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PDFController;
 
 Route::get('/', function () {
     return view('siswa.index', [
@@ -19,6 +20,8 @@ Route::get('/dashboard', function () {
         'kunjunganCount' => \App\Models\Kunjungan::count(),
     ]);
 })->middleware(['auth'])->name('dashboard');
+
+Route::get('/pdf/generate', [PDFController::class, 'generatePDF'])->name('pdf.generate');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
