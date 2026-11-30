@@ -34,7 +34,10 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => 'required|unique:obats,nama_obat',
             'aturan_pakai' => 'required',
-            'keterangan' => 'nullable',
+            'jumlah_stok' => 'required',
+            'satuan' => 'required',
+            'tanggal_kadaluarsa' => 'required',
+            
         ]);
 
         Obat::create($validated);
@@ -67,7 +70,9 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => 'required|unique:obats,nama_obat,' . $obat->id,    
             'aturan_pakai' => 'required',
-            'keterangan' => 'nullable',
+            'jumlah_stok' => 'required',
+            'satuan' => 'required',
+            'tanggal_kadaluarsa' => 'required',
         ]);
 
         $obat->update($validated);
